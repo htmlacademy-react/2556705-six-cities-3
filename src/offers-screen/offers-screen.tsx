@@ -1,63 +1,47 @@
+import { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { OfferProps } from '../types/types-components';
-import { TDataCards } from '../types/types-mock';
+import type { TIsAuth } from '../types/types-components';
+import type { TDataCards, TPointsCity, TPoint } from '../types/types-mock';
+import type { TReviews } from '../types/types-mock';
+import { SrcImage, offerInsideDescriptions } from '../mock/offers';
+import { OFFERS_PAGE_MAP, OFFERS_CARDS_CLASSNAME, MAX_NEAR_OFFERS } from '../const';
 import Header from '../header/header';
 import OffersScreenForm from './offers-screen-form';
-import OffersScreenCards from './offers-screen-cards';
+import Cards from '../cards/cards';
+import OfferScreenReviewsList from './offer-screen-reviews-list';
+import Map from '../map/map';
 
-function OffersScreen({ isLogged, dataCards }: OfferProps & TDataCards): JSX.Element {
+type TOffersProps = TIsAuth & TDataCards & TPointsCity & TReviews;
+
+function OffersScreen({ isAuth, dataCards, points, city, reviews }: TOffersProps): JSX.Element {
+  const [selectedPoint, setSelectedPoint] = useState<TPoint | undefined>(
+    undefined
+  );
+
+  const handleListItemHover = (listItemName: string) => {
+    const currentPoint = points.find((point) => point.title === listItemName);
+    setSelectedPoint(currentPoint);
+  };
+
   return (
     <div className="page">
       <Helmet>
         <title>Шесть городов. Предложения</title>
       </Helmet>
-      {isLogged ? <Header /> : <Header isLogged={false} />}
+      {isAuth ? <Header /> : <Header isAuth={false} />}
       <main className="page__main page__main--offer">
         <section className="offer">
           <div className="offer__gallery-container container">
             <div className="offer__gallery">
-              <div className="offer__image-wrapper">
-                <img
-                  className="offer__image"
-                  src="img/room.jpg"
-                  alt="Photo studio"
-                />
-              </div>
-              <div className="offer__image-wrapper">
-                <img
-                  className="offer__image"
-                  src="img/apartment-01.jpg"
-                  alt="Photo studio"
-                />
-              </div>
-              <div className="offer__image-wrapper">
-                <img
-                  className="offer__image"
-                  src="img/apartment-02.jpg"
-                  alt="Photo studio"
-                />
-              </div>
-              <div className="offer__image-wrapper">
-                <img
-                  className="offer__image"
-                  src="img/apartment-03.jpg"
-                  alt="Photo studio"
-                />
-              </div>
-              <div className="offer__image-wrapper">
-                <img
-                  className="offer__image"
-                  src="img/studio-01.jpg"
-                  alt="Photo studio"
-                />
-              </div>
-              <div className="offer__image-wrapper">
-                <img
-                  className="offer__image"
-                  src="img/apartment-01.jpg"
-                  alt="Photo studio"
-                />
-              </div>
+              {Object.entries(SrcImage).map(([key, value]) => (
+                <div key={key} className="offer__image-wrapper">
+                  <img
+                    className="offer__image"
+                    src={value}
+                    alt={key}
+                  />
+                </div>
+              ))}
             </div>
           </div>
           <div className="offer__container container">
@@ -99,16 +83,9 @@ function OffersScreen({ isLogged, dataCards }: OfferProps & TDataCards): JSX.Ele
               <div className="offer__inside">
                 <h2 className="offer__inside-title">What&apos;s inside</h2>
                 <ul className="offer__inside-list">
-                  <li className="offer__inside-item">Wi-Fi</li>
-                  <li className="offer__inside-item">Washing machine</li>
-                  <li className="offer__inside-item">Towels</li>
-                  <li className="offer__inside-item">Heating</li>
-                  <li className="offer__inside-item">Coffee machine</li>
-                  <li className="offer__inside-item">Baby seat</li>
-                  <li className="offer__inside-item">Kitchen</li>
-                  <li className="offer__inside-item">Dishwasher</li>
-                  <li className="offer__inside-item">Cabel TV</li>
-                  <li className="offer__inside-item">Fridge</li>
+                  {offerInsideDescriptions.map((value) => (
+                    <li key={value} className="offer__inside-item">{value}</li>
+                  ))}
                 </ul>
               </div>
               <div className="offer__host">
@@ -140,53 +117,32 @@ function OffersScreen({ isLogged, dataCards }: OfferProps & TDataCards): JSX.Ele
                 </div>
               </div>
               <section className="offer__reviews reviews">
-                <h2 className="reviews__title">
-                  Reviews · <span className="reviews__amount">1</span>
-                </h2>
-                <ul className="reviews__list">
-                  <li className="reviews__item">
-                    <div className="reviews__user user">
-                      <div className="reviews__avatar-wrapper user__avatar-wrapper">
-                        <img
-                          className="reviews__avatar user__avatar"
-                          src="img/avatar-max.jpg"
-                          width={54}
-                          height={54}
-                          alt="Reviews avatar"
-                        />
-                      </div>
-                      <span className="reviews__user-name">Max</span>
-                    </div>
-                    <div className="reviews__info">
-                      <div className="reviews__rating rating">
-                        <div className="reviews__stars rating__stars">
-                          <span style={{ width: '80%' }} />
-                          <span className="visually-hidden">Rating</span>
-                        </div>
-                      </div>
-                      <p className="reviews__text">
-                        A quiet cozy and picturesque that hides behind a a river by
-                        the unique lightness of Amsterdam. The building is green and
-                        from 18th century.
-                      </p>
-                      <time className="reviews__time" dateTime="2019-04-24">
-                        April 2019
-                      </time>
-                    </div>
-                  </li>
-                </ul>
-                {isLogged && <OffersScreenForm />}
+                <OfferScreenReviewsList reviews={reviews} />
+                {isAuth && <OffersScreenForm />}
               </section>
             </div>
           </div>
-          <section className="offer__map map" />
+          <Map
+            city={city}
+            points={points}
+            selectedPoint={selectedPoint}
+            className={OFFERS_PAGE_MAP}
+          />
         </section>
         <div className="container">
           <section className="near-places places">
             <h2 className="near-places__title">
               Other places in the neighbourhood
             </h2>
-            <OffersScreenCards dataCards={dataCards} />
+            <div className="near-places__list places__list">
+              <Cards
+                dataCards={dataCards}
+                points={points}
+                onListItemHover={handleListItemHover}
+                className={OFFERS_CARDS_CLASSNAME}
+                maxOffers={MAX_NEAR_OFFERS}
+              />
+            </div>
           </section>
         </div>
       </main>

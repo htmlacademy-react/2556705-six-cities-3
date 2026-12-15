@@ -1,8 +1,8 @@
 import { Route, BrowserRouter, Routes } from 'react-router-dom';
 import { AppRoute, AuthorizationStatus } from '../const';
 import { HelmetProvider } from 'react-helmet-async';
-import { AppProps } from '../types/types-components';
-import { TDataCards } from '../types/types-mock';
+import { TAppProps } from '../types/types-components';
+import type { TDataCards, TPointsCity, TReviews } from '../types/types-mock';
 import MainScreen from '../main-screen/main-screen';
 import FavouritesScreen from '../favourites-screen/favourites-screen';
 import LoginScreen from '../login-screen/login-screen';
@@ -10,14 +10,21 @@ import OffersScreen from '../offers-screen/offers-screen';
 import NotFoundScreen from '../not-found-screen/not-found-screen';
 import PrivateRoute from '../private-route/private-route';
 
-function App({ offersCount, dataCards, isLogged, hasFavoritesOffers }: AppProps & TDataCards): JSX.Element {
+function App({ offersCount, dataCards, isAuth, hasFavoritesOffers, points, city, reviews }: TAppProps & TDataCards & TPointsCity & TReviews): JSX.Element {
   return (
     <HelmetProvider>
       <BrowserRouter>
         <Routes>
           <Route
             path={AppRoute.Root}
-            element={<MainScreen offersCount={offersCount} dataCards={dataCards} />}
+            element={
+              <MainScreen
+                offersCount={offersCount}
+                dataCards={dataCards}
+                points={points}
+                city={city}
+              />
+            }
           />
           <Route
             path={AppRoute.Login}
@@ -25,7 +32,15 @@ function App({ offersCount, dataCards, isLogged, hasFavoritesOffers }: AppProps 
           />
           <Route
             path={AppRoute.Offer}
-            element={<OffersScreen isLogged={isLogged} dataCards={dataCards} />}
+            element={
+              <OffersScreen
+                isAuth={isAuth}
+                dataCards={dataCards}
+                points={points}
+                city={city}
+                reviews={reviews}
+              />
+            }
           />
           <Route
             path={AppRoute.Favorites}

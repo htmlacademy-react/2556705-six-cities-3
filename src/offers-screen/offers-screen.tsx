@@ -1,25 +1,31 @@
 import { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
-import type { TIsAuth } from '../types/types-components';
-import type { TDataCards, TPointsCity, TPoint } from '../types/types-mock';
-import type { TReviews } from '../types/types-mock';
+import { useAppSelector } from '../hooks';
 import { SrcImage, offerInsideDescriptions } from '../mock/offers';
-import { OFFERS_PAGE_MAP, OFFERS_CARDS_CLASSNAME, MAX_NEAR_OFFERS } from '../const';
+import { OFFERS_CARDS_CLASSNAME} from '../const/const';
+import { MAX_NEAR_OFFERS } from '../const/const-map';
+import { OFFERS_PAGE_MAP } from '../const/const-map';
 import Header from '../header/header';
 import OffersScreenForm from './offers-screen-form';
 import Cards from '../cards/cards';
 import OfferScreenReviewsList from './offer-screen-reviews-list';
 import Map from '../map/map';
+import type { IsAuthInterface } from '../types/types-components';
+import type { TPoint } from '../types/types-mock';
+import type { TReviews } from '../types/types-mock';
 
-type TOffersProps = TIsAuth & TDataCards & TPointsCity & TReviews;
+type TOffersProps = IsAuthInterface & TReviews
 
-function OffersScreen({ isAuth, dataCards, points, city, reviews }: TOffersProps): JSX.Element {
+function OffersScreen({ isAuth, reviews }: TOffersProps): JSX.Element {
+  const currentCity = useAppSelector((state) => state.currentCity);
+  const points = useAppSelector((state) => state.points);
+
   const [selectedPoint, setSelectedPoint] = useState<TPoint | undefined>(
     undefined
   );
 
-  const handleListItemHover = (listItemName: string) => {
-    const currentPoint = points.find((point) => point.title === listItemName);
+  const handleListItemHover = (pointId: string) => {
+    const currentPoint = points.find((point) => point.id === pointId);
     setSelectedPoint(currentPoint);
   };
 
@@ -123,7 +129,7 @@ function OffersScreen({ isAuth, dataCards, points, city, reviews }: TOffersProps
             </div>
           </div>
           <Map
-            city={city}
+            currentCity={currentCity}
             points={points}
             selectedPoint={selectedPoint}
             className={OFFERS_PAGE_MAP}
@@ -136,7 +142,7 @@ function OffersScreen({ isAuth, dataCards, points, city, reviews }: TOffersProps
             </h2>
             <div className="near-places__list places__list">
               <Cards
-                dataCards={dataCards}
+                currentCity={currentCity}
                 points={points}
                 onListItemHover={handleListItemHover}
                 className={OFFERS_CARDS_CLASSNAME}

@@ -1,36 +1,32 @@
-export type TDataCard = {
-  src: string;
-  price: number;
-  description: string;
-  type: string;
-  id: number;
-}
-
-export interface TDataCards {
-  dataCards: TDataCard[];
+export type TLocation = {
+latitude: number;
+longitude: number;
+zoom: number;
 }
 
 export type TCity = {
-  title: string;
-  lat: number;
-  lng: number;
-  zoom: number;
-};
-
-export type TPoint = {
-  title: string;
-  lat: number;
-  lng: number;
-};
-
-export type TPoints = TPoint[];
-
-export interface TPointsCity {
-  points: TPoints;
-  city: TCity;
+name: string;
+location: TLocation;
 }
 
-export type TReview = {
+export type TPoint = {
+id: string;
+title: string;
+type: string;
+price: number;
+city: TCity;
+location: TLocation;
+isFavorite: boolean;
+isPremium: boolean;
+rating: number;
+previewImage: string;
+}
+
+export interface TPointsContainer {
+  points: TPoint[];
+}
+
+export interface TReview {
   id: number;
   src: string;
   name: string;
@@ -39,7 +35,7 @@ export type TReview = {
   date: string;
 }
 
-export type TReviews = {
+export interface TReviews {
   reviews: TReview[];
 }
 

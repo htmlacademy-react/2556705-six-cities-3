@@ -1,16 +1,26 @@
 import { Route, BrowserRouter, Routes } from 'react-router-dom';
-import { AppRoute, AuthorizationStatus } from '../const';
 import { HelmetProvider } from 'react-helmet-async';
-import { TAppProps } from '../types/types-components';
-import type { TDataCards, TPointsCity, TReviews } from '../types/types-mock';
+import { getPoints } from '../store/action';
+import { useAppDispatch } from '../hooks';
+import { AppRoute, AuthorizationStatus } from '../const/const';
+import PrivateRoute from '../private-route/private-route';
 import MainScreen from '../main-screen/main-screen';
 import FavouritesScreen from '../favourites-screen/favourites-screen';
 import LoginScreen from '../login-screen/login-screen';
 import OffersScreen from '../offers-screen/offers-screen';
 import NotFoundScreen from '../not-found-screen/not-found-screen';
-import PrivateRoute from '../private-route/private-route';
+import { IsAuthInterface, HasFavoritesOffersInterface } from '../types/types-components';
+import type { TReviews } from '../types/types-mock';
 
-function App({ offersCount, dataCards, isAuth, hasFavoritesOffers, points, city, reviews }: TAppProps & TDataCards & TPointsCity & TReviews): JSX.Element {
+interface AppPropsInterface extends
+  TReviews,
+  IsAuthInterface,
+  HasFavoritesOffersInterface { }
+
+function App({ isAuth, hasFavoritesOffers, reviews }: AppPropsInterface): JSX.Element {
+  const dispatch = useAppDispatch();
+  dispatch(getPoints());
+
   return (
     <HelmetProvider>
       <BrowserRouter>
@@ -18,12 +28,7 @@ function App({ offersCount, dataCards, isAuth, hasFavoritesOffers, points, city,
           <Route
             path={AppRoute.Root}
             element={
-              <MainScreen
-                offersCount={offersCount}
-                dataCards={dataCards}
-                points={points}
-                city={city}
-              />
+              <MainScreen />
             }
           />
           <Route
@@ -35,9 +40,6 @@ function App({ offersCount, dataCards, isAuth, hasFavoritesOffers, points, city,
             element={
               <OffersScreen
                 isAuth={isAuth}
-                dataCards={dataCards}
-                points={points}
-                city={city}
                 reviews={reviews}
               />
             }
@@ -48,7 +50,7 @@ function App({ offersCount, dataCards, isAuth, hasFavoritesOffers, points, city,
               <PrivateRoute
                 authorizationStatus={AuthorizationStatus.Auth}
               >
-                <FavouritesScreen hasFavoritesOffers={hasFavoritesOffers} dataCards={dataCards} />
+                <FavouritesScreen hasFavoritesOffers={hasFavoritesOffers} />
               </PrivateRoute>
             }
           />

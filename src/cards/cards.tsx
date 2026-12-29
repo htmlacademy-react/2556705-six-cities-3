@@ -1,32 +1,33 @@
-import { Link } from 'react-router-dom';
 import { MouseEvent } from 'react';
-import type { TDataCards, TPoints } from '../types/types-mock';
-import { AppRoute } from '../const';
+import { Link } from 'react-router-dom';
+import { AppRoute } from '../const/const';
+import type { TCity, TPointsContainer } from '../types/types-mock';
 
-type TListProps = {
-  points: TPoints;
+type TCardsProps = {
   onListItemHover: (listItemName: string) => void;
   className: string;
   maxOffers?: number;
+  currentCity: TCity | undefined;
 };
 
-function Cards({ dataCards, points, onListItemHover, className, maxOffers }: TDataCards & TListProps): JSX.Element {
+function Cards({ points, onListItemHover, className, maxOffers, currentCity }: TPointsContainer & TCardsProps): JSX.Element {
   const handleListItemHover = (event: MouseEvent<HTMLLIElement>) => {
     event.preventDefault();
     onListItemHover(event.currentTarget.id);
   };
 
-  const maxOffersCount = maxOffers ? maxOffers : (dataCards.length);
+  const currentPoints = points.filter((point) => point.city.name === currentCity?.name).map((point) => point);
+  const maxOffersCount = maxOffers ? maxOffers : (currentPoints.length);
 
   return (
     <>
-      {dataCards.map(({src, price, description, type, id }, index) => (
-        index < maxOffersCount &&
+      {currentPoints.map((point, index) => (
+        index < maxOffersCount && point !== undefined &&
         <article
-          key={id}
+          key={point.id}
           className={`${className}__card place-card`}
           onMouseEnter={handleListItemHover}
-          id={points[index].title}
+          id={point.id}
         >
           <div className="place-card__mark">
             <span>Premium</span>
@@ -35,7 +36,7 @@ function Cards({ dataCards, points, onListItemHover, className, maxOffers }: TDa
             <Link to={AppRoute.Offer}>
               <img
                 className="place-card__image"
-                src={src}
+                src={point.previewImage}
                 width={260}
                 height={200}
                 alt="Place image"
@@ -45,7 +46,7 @@ function Cards({ dataCards, points, onListItemHover, className, maxOffers }: TDa
           <div className="place-card__info">
             <div className="place-card__price-wrapper">
               <div className="place-card__price">
-                <b className="place-card__price-value">€{price}</b>
+                <b className="place-card__price-value">€{point?.price}</b>
                 <span className="place-card__price-text">/&nbsp;night</span>
               </div>
               <button
@@ -69,9 +70,9 @@ function Cards({ dataCards, points, onListItemHover, className, maxOffers }: TDa
               </div>
             </div>
             <h2 className="place-card__name">
-              <Link to={AppRoute.Offer}>{description}</Link>
+              <Link to={AppRoute.Offer}>{point?.title}</Link>
             </h2>
-            <p className="place-card__type">{type}</p>
+            <p className="place-card__type">{point?.type}</p>
           </div>
         </article>
       )
